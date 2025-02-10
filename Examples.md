@@ -6,50 +6,52 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/42LM/xxsmux"
+	"github.com/42LM/muxify"
 )
 
+type P map[string]http.Handler
+
 func main() {
-	router := xxsmux.New()
-	router.Use(Middleware1)
+	muxb := muxify.New()
+	muxb.Use(Middleware1)
 
 	// /hello/{name}
 	// /a
 	// /b
-	router.Pattern(map[string]http.Handler{
+	muxb.Pattern(P{
 		"GET /hello/{name}": http.HandlerFunc(greet),
 		"GET /foo":          http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("foo")) }),
 		"GET /bar":          http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("bar")) }),
 	})
 
 	// /v1/foobar
-	v1Router := router.Subrouter()
-	v1Router.Prefix("v1")
-	v1Router.Pattern(map[string]http.Handler{
+	v1Muxb := muxb.Subrouter()
+	v1Muxb.Prefix("v1")
+	v1Router.Pattern(P{
 		"GET /foobar": http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("foobar")) }),
 	})
 
 	// /barfoo
-	v2RouterNoPrefix := router.Subrouter()
-	v2RouterNoPrefix.Pattern(map[string]http.Handler{
+	v2Muxb := muxb.Subrouter()
+	v2Muxb.Pattern(P{
 		"GET /barfoo": http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("barfoo")) }),
 	})
 
 	// /v1/admin/secret/{name}
-	adminRouter := v1Router.Subrouter()
-	adminRouter.Use(AdminMiddleware)
-	adminRouter.Prefix("admin")
-	adminRouter.Pattern(map[string]http.Handler{
+	adminMuxb := v1Muxb.Subrouter()
+	adminMuxb.Use(AdminMiddleware)
+	adminMuxb.Prefix("admin")
+	adminMuxb.Pattern(P{
 		"GET /secret/{name}": http.HandlerFunc(greet),
 	})
 
 	// build the default serve mux aka
 	// fill it with path patterns and the additional handlers
-	defaultServeMux := router.Build()
+	mux := muxb.Build()
 
 	s := http.Server{
 		Addr:    ":8080",
-		Handler: defaultServeMux,
+		Handler: mux,
 	}
 
 	err := s.ListenAndServe()
