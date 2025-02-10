@@ -1,1 +1,1 @@
-Welcome to the _**xxsmux**_ wiki!
+Welcome to the _**muxify**_ wiki!
