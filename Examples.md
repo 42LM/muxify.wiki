@@ -45,10 +45,7 @@ func main() {
 
 	// build the default serve mux aka
 	// fill it with path patterns and the additional handlers
-	defaultServeMux, err := router.Build()
-        if err != nil {
-	        log.Fatalf("internal server error: %v", err)
-        }
+	defaultServeMux := router.Build()
 
 	s := http.Server{
 		Addr:    ":8080",
