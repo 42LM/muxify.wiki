@@ -12,7 +12,7 @@ import (
 type P map[string]http.Handler
 
 func main() {
-	muxb := muxify.New()
+	muxb := muxify.NewServeMuxBuilder()
 	muxb.Use(Middleware1)
 
 	// /hello/{name}
