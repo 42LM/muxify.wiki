@@ -27,7 +27,7 @@ func main() {
 	// /v1/foobar
 	v1Muxb := muxb.Subrouter()
 	v1Muxb.Prefix("v1")
-	v1Router.Pattern(P{
+	v1Muxb.Pattern(P{
 		"GET /foobar": http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("foobar")) }),
 	})
 
