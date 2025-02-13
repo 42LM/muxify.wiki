@@ -43,5 +43,5 @@ for _, pattern := range []string{"/accounts/{account_id}", "/"} {
 > 	}
 > } else {
 > 	instanceID = r.PathValue("account_id")
-> }				}
+> }
 > ```
