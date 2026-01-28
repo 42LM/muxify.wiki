@@ -84,16 +84,9 @@ func corsMiddleware(next http.Handler) http.Handler {
 
 		var accountID string
 		if r.Method == http.MethodOptions {
-			path := strings.Split(r.URL.Path, "/")
-			for i, v := range path {
-				if v == "accounts" {
-					if i+1 < len(path) {
-						accountID = path[i+1]
-						ctx = context.WithValue(ctx, contextKeyAccount, accountID)
-						next.ServeHTTP(w, r.WithContext(ctx))
-					}
-				}
-			}
+			accountID = r.PathValue("account_id")
+			ctx = context.WithValue(ctx, contextKeyAccount, accountID)
+			next.ServeHTTP(w, r.WithContext(ctx))
 		} else {
 			next.ServeHTTP(w, r)
 		}
